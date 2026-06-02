@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 三層蛋糕判斷卡｜Stock60s</title>
+  <meta name="description" content="用台積電三層蛋糕，判斷一檔 AI 股到底吃哪一層紅利。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a0e;
+      --panel: #101720;
+      --panel2: #151d27;
+      --silver: #d7dde5;
+      --silver-soft: rgba(215,221,229,.72);
+      --gold: #d8b766;
+      --gold2: #f4dc9a;
+      --line: rgba(216,183,102,.18);
+      --line2: rgba(215,221,229,.22);
+      --text: #f0eadc;
+      --muted: rgba(240,234,220,.68);
+      --faint: rgba(240,234,220,.42);
+      --blue: #7dd3fc;
+      --green: #6ee7b7;
+      --violet: #c4b5fd;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 74% -10%, rgba(216,183,102,.13), transparent 34rem),
+        radial-gradient(circle at 8% 24%, rgba(125,211,252,.07), transparent 30rem),
+        linear-gradient(180deg, #070a0e 0%, #090d12 48%, #05070a 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", sans-serif;
+      line-height: 1.85;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(215,221,229,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(216,183,102,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .page { position: relative; z-index: 1; }
+    .hero {
+      min-height: 92svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .72fr);
+      gap: 0;
+      align-items: end;
+      padding: 70px clamp(22px, 7vw, 88px);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .copy {
+      position: relative;
+      z-index: 2;
+      padding-right: clamp(0px, 4vw, 44px);
+    }
+    .copy::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 126px;
+      width: clamp(76px, 10vw, 132px);
+      height: 1px;
+      background: linear-gradient(to right, var(--gold), rgba(215,221,229,.2), transparent);
+      transform: translateX(46%);
+    }
+    .brand {
+      color: var(--gold);
+      font: 600 12px/1.5 "IBM Plex Mono", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      max-width: 960px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(42px, 7.2vw, 92px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    h1 span {
+      color: var(--gold2);
+      text-shadow: 0 0 54px rgba(216,183,102,.2);
+    }
+    .hero p {
+      max-width: 700px;
+      margin: 34px 0 42px;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 19px);
+      border-left: 2px solid var(--line);
+      padding-left: 22px;
+    }
+    .portrait {
+      align-self: center;
+      justify-self: end;
+      width: min(460px, 100%);
+      aspect-ratio: 4 / 5;
+      margin-left: clamp(-108px, -7vw, -42px);
+      margin-bottom: -4px;
+      position: relative;
+      z-index: 1;
+      opacity: .82;
+      overflow: hidden;
+      border: 1px solid rgba(215,221,229,.13);
+      background: rgba(16,23,32,.76);
+      box-shadow:
+        0 0 0 1px rgba(216,183,102,.08) inset,
+        -54px 0 96px rgba(7,10,14,.78),
+        0 28px 80px rgba(0,0,0,.35);
+    }
+    .portrait::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(216,183,102,.18);
+      z-index: 2;
+    }
+    .portrait::after {
+      content: "SUPPLY CHAIN FILE";
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      z-index: 3;
+      color: rgba(216,183,102,.84);
+      font: 600 11px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .26em;
+      text-shadow: 0 2px 14px rgba(0,0,0,.9);
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 15%;
+      filter: grayscale(.12) contrast(1.03) saturate(.82);
+    }
+    .portrait .fade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(to top, rgba(5,7,10,.78), transparent 48%),
+        linear-gradient(to right, rgba(7,10,14,.82), rgba(7,10,14,.16) 38%, transparent 68%);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 170px));
+      gap: 1px;
+      max-width: 560px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    .meta div { background: rgba(10,15,21,.92); padding: 18px; }
+    .meta strong {
+      display: block;
+      color: var(--gold2);
+      font: 600 24px/1.1 "IBM Plex Mono", monospace;
+      margin-bottom: 7px;
+    }
+    .meta small {
+      color: var(--faint);
+      font: 500 10px/1.4 "IBM Plex Mono", monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    section { padding: 88px clamp(22px, 7vw, 88px); }
+    .inner { max-width: 980px; margin: 0 auto; }
+    .label {
+      color: var(--gold);
+      font: 600 11px/1.4 "IBM Plex Mono", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .lead {
+      max-width: 760px;
+      margin: 0 0 44px;
+      color: var(--muted);
+      font-size: 19px;
+    }
+    .files { display: grid; gap: 14px; }
+    .file {
+      background: linear-gradient(180deg, rgba(21,29,39,.96), rgba(10,15,21,.96));
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .file::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--silver), var(--gold), transparent);
+      opacity: .45;
+    }
+    .file-head {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+    .num {
+      display: grid;
+      place-items: center;
+      color: rgba(216,183,102,.22);
+      border-right: 1px solid var(--line);
+      font: 600 clamp(48px, 8vw, 74px)/1 "IBM Plex Mono", monospace;
+    }
+    .file-title { padding: 28px clamp(22px, 5vw, 38px); }
+    .file-title small {
+      display: block;
+      color: var(--gold);
+      font: 600 10px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .24em;
+      margin-bottom: 10px;
+    }
+    .file-title h2 {
+      margin: 0;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.35;
+    }
+    .file-body { padding: 34px clamp(22px, 5vw, 38px) 38px; }
+    .file-body p { margin: 0 0 24px; color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      background: rgba(6,10,14,.55);
+      margin: 22px 0;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(216,183,102,.12);
+      border-right: 1px solid rgba(216,183,102,.12);
+      padding: 15px 16px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--gold2);
+      background: rgba(216,183,102,.07);
+      font-weight: 700;
+    }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    th:last-child, td:last-child { border-right: 0; }
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 24px 0;
+    }
+    .signal {
+      min-height: 132px;
+      padding: 20px;
+      border: 1px solid rgba(216,183,102,.15);
+      background: rgba(7,10,14,.58);
+    }
+    .signal b {
+      display: block;
+      color: var(--gold2);
+      font-family: "Noto Serif TC", serif;
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+    .signal span { color: var(--muted); font-size: 14px; }
+    .code {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0;
+      padding: 22px;
+      border: 1px solid rgba(215,221,229,.16);
+      background: rgba(6,10,14,.46);
+    }
+    .line {
+      color: var(--muted);
+      border-left: 2px solid rgba(216,183,102,.36);
+      padding: 12px 0 12px 18px;
+    }
+    .line strong { color: var(--text); }
+    .warning {
+      margin-top: 28px;
+      border: 1px solid rgba(216,183,102,.22);
+      background: rgba(216,183,102,.06);
+      padding: 20px;
+      color: var(--muted);
+    }
+    .warning strong { color: var(--text); }
+    .cta {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(216,183,102,.12), transparent 28rem),
+        linear-gradient(180deg, var(--panel), #070a0e);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .cta h2 {
+      margin: 0 0 18px;
+      max-width: 780px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.25;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 34px;
+      max-width: 680px;
+    }
+    .btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 72px;
+      padding: 17px 20px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: rgba(7,10,14,.78);
+      transition: border-color .2s, transform .2s;
+      color: var(--text);
+    }
+    .btn:hover { border-color: rgba(215,221,229,.42); transform: translateY(-2px); }
+    .btn-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(216,183,102,.25);
+      background: rgba(216,183,102,.06);
+      color: var(--gold2);
+    }
+    .btn-icon svg { width: 20px; height: 20px; display: block; }
+    .btn span { color: var(--gold); font: 600 11px/1 "IBM Plex Mono", monospace; letter-spacing: .18em; }
+    .btn strong { display: block; margin-top: 6px; color: var(--text); }
+    footer {
+      padding: 28px clamp(22px, 7vw, 88px);
+      color: var(--faint);
+      font: 400 12px/1.8 "IBM Plex Mono", monospace;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 760px) {
+      .hero { min-height: 86svh; grid-template-columns: 1fr; padding-top: 76px; }
+      .copy { padding-right: 0; }
+      .copy::after { display: none; }
+      .portrait { justify-self: start; width: min(340px, 100%); order: -1; margin: 34px 0 0; opacity: .78; }
+      .meta, .buttons, .signal-grid { grid-template-columns: 1fr; }
+      .file-head { grid-template-columns: 78px 1fr; }
+      .file-title { padding: 22px 18px; }
+      .file-body { padding: 26px 18px; }
+      th, td { padding: 12px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="copy">
+        <div class="brand">AI SUPPLY CHAIN FILE</div>
+        <h1>AI 下一波，<br><span>不是只看 GPU</span></h1>
+        <p>用台積電三層蛋糕，判斷一檔 AI 股到底吃的是算力、封裝整合，還是高速傳輸紅利。題材讓市場興奮，紀律才保護你的帳戶。</p>
+        <div class="meta">
+          <div><strong>01</strong><small>Compute 算力</small></div>
+          <div><strong>02</strong><small>3D Integration</small></div>
+          <div><strong>03</strong><small>Photonics 光互連</small></div>
+        </div>
+      </div>
+      <figure class="portrait" aria-label="Stock60s 個人形象照">
+        <img src="portrait-v2.png" alt="Stock60s 個人形象照">
+        <span class="fade"></span>
+      </figure>
+    </header>
+
+    <section>
+      <div class="inner">
+        <div class="label">PUBLIC TOOL / STATUS: UNLOCKED</div>
+        <p class="lead">看到一檔 AI 題材股，先不要問會不會漲。先問它站在哪一層：負責算、負責整合，還是負責傳。</p>
+        <div class="files">
+          <article class="file">
+            <div class="file-head">
+              <div class="num">01</div>
+              <div class="file-title">
+                <small>FILE 01 / COMPUTE</small>
+                <h2>它是不是負責算？</h2>
+              </div>
+            </div>
+            <div class="file-body">
+              <p>Compute 是 AI 的大腦。這一層看的是誰能做出更快、更省電、更高效的運算晶片，或支援 AI 算力平台。</p>
+              <table>
+                <thead><tr><th>判斷問題</th><th>觀察方向</th></tr></thead>
+                <tbody>
+                  <tr><td>它跟 AI 運算晶片有沒有直接關係？</td><td>GPU、ASIC、AI 加速器</td></tr>
+                  <tr><td>它是不是提供先進製程或晶片設計服務？</td><td>晶圓代工、IC 設計服務</td></tr>
+                  <tr><td>它是不是支援高速介面或 IP？</td><td>IP、EDA、高速傳輸介面</td></tr>
+                  <tr><td>它是不是 AI 伺服器平台的一環？</td><td>伺服器、電源、平台整合</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="file">
+            <div class="file-head">
+              <div class="num">02</div>
+              <div class="file-title">
+                <small>FILE 02 / 3D INTEGRATION</small>
+                <h2>它是不是負責整合？</h2>
+              </div>
+            </div>
+            <div class="file-body">
+              <p>AI 晶片不是單顆晶片變強而已，而是把邏輯晶片、HBM、I/O、基板、散熱整合成一套系統。封裝跟不上，算力也跑不出來。</p>
+              <table>
+                <thead><tr><th>關鍵字</th><th>代表意義</th></tr></thead>
+                <tbody>
+                  <tr><td>CoWoS / SoIC</td><td>晶片堆疊與先進封裝</td></tr>
+                  <tr><td>HBM</td><td>高頻寬記憶體整合</td></tr>
+                  <tr><td>ABF 載板 / PCB</td><td>高階封裝承載</td></tr>
+                  <tr><td>測試 / 探針卡</td><td>封裝後驗證</td></tr>
+                  <tr><td>散熱</td><td>高功耗 AI 晶片必備條件</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="file">
+            <div class="file-head">
+              <div class="num">03</div>
+              <div class="file-title">
+                <small>FILE 03 / PHOTONICS</small>
+                <h2>它是不是負責傳？</h2>
+              </div>
+            </div>
+            <div class="file-body">
+              <p>AI 資料中心的瓶頸不只是算不算得快，也包括晶片與伺服器之間資料能不能高速傳輸。這就是光通訊、矽光子、CPO 的觀察價值。</p>
+              <table>
+                <thead><tr><th>判斷問題</th><th>觀察方向</th></tr></thead>
+                <tbody>
+                  <tr><td>它是否做光模組或光收發元件？</td><td>光通訊、光模組</td></tr>
+                  <tr><td>它是否跟矽光子或 CPO 有關？</td><td>矽光子、共同封裝光學</td></tr>
+                  <tr><td>它是否支援資料中心高速傳輸？</td><td>交換器、線材、光纖</td></tr>
+                  <tr><td>它是否已有營收或客戶驗證？</td><td>訂單、營收、毛利率</td></tr>
+                </tbody>
+              </table>
+              <div class="warning"><strong>LIVE ONLY：</strong>三層蛋糕對應台股實際公司名單、位階判斷、籌碼與技術面，保留到直播用案例拆解。</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="inner">
+        <div class="label">SUPPLY CHAIN DECISION CARD</div>
+        <p class="lead">把一檔 AI 股放進這張卡，先做分類，再看驗證。不要讓四個字的題材，蓋過你的交易紀律。</p>
+        <div class="signal-grid">
+          <div class="signal"><b>它在哪一層？</b><span>Compute、3D Integration、Photonics，先分清楚受惠邏輯。</span></div>
+          <div class="signal"><b>它有沒有營收？</b><span>題材只是入場券，營收和客戶才是驗證。</span></div>
+          <div class="signal"><b>技術面支不支持？</b><span>最後還是回到位階、籌碼、技術面與風控。</span></div>
+        </div>
+        <div class="code">
+          <div class="line"><strong>第一句：</strong>它是負責算、整合，還是傳？</div>
+          <div class="line"><strong>第二句：</strong>它有沒有實際營收和客戶驗證？</div>
+          <div class="line"><strong>第三句：</strong>它的位階、籌碼、技術面支不支持？</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="inner">
+        <div class="label">PRIVATE SIGNAL / LIVE UNLOCK</div>
+        <h2>你已經拿到分類卡，下一步是看懂哪些只是題材，哪些真的有供應鏈位置。</h2>
+        <p class="lead">台積電三層蛋糕不是叫你看到 AI 就追，而是先建立判斷地圖。更完整的個股對照、位階判斷、籌碼和技術面，我會在直播裡用實際案例拆給你看。</p>
+        <div class="buttons">
+          <a class="btn" href="https://www.tiktok.com/@stock60s?_r=1&_t=ZS-96qAIhkMUTv" target="_blank" rel="noopener">
+            <div class="btn-main">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 6.7a4.9 4.9 0 0 1-3.8-4.3V2h-3.5v13.7a2.9 2.9 0 1 1-2.1-2.8V9.3a6.4 6.4 0 1 0 5.6 6.3V8.8a8.2 8.2 0 0 0 4.8 1.5V6.8c-.3 0-.7 0-1-.1Z"/></svg>
+              </span>
+              <div><span>LIVE</span><strong>TikTok 直播</strong></div>
+            </div>
+            <b>→</b>
+          </a>
+          <a class="btn" href="https://www.instagram.com/xiaostock60s" target="_blank" rel="noopener">
+            <div class="btn-main">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div><span>INSTAGRAM</span><strong>Instagram</strong></div>
+            </div>
+            <b>→</b>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      AI SUPPLY CHAIN FILE / 本頁內容僅供產業與技術面教學分享，不構成任何投資建議。投資請回到位階、籌碼、技術面與自身風險承受度。
+    </footer>
+  </main>
+</body>
+</html>
